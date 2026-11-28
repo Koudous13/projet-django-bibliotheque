@@ -4,20 +4,21 @@ Application web Django avec Bootstrap 5 permettant de gérer des **auteurs**, de
 
 ## Fonctionnalités
 
-- **Modèles relationnels (`library/models.py`)** :
-  - `Author` : `last_name` (nom), `first_name` (prénom)
-  - `Book` : `title` (titre), `publication_year` (année de publication), `author` (`ForeignKey` vers `Author`)
-  - `Reader` : `name` (nom), `books` (`ManyToManyField` vers `Book`)
-- **Pages de consultation** :
-  - `/` : Liste des livres (page d'accueil) affichant le titre, l'auteur, l'année de publication et les lecteurs associés.
-  - `/authors/` : Liste des auteurs enregistrés (nom, prénom et livres associés).
-  - `/readers/` : Liste des lecteurs avec les titres des livres lus (ou un message explicatif s'ils n'en ont aucun).
-- **Formulaires `ModelForm` (POST + CSRF)** :
-  - `/authors/create/` : Création d'un auteur et redirection vers `/authors/`.
-  - `/books/create/` : Création d'un livre avec sélection de l'auteur et redirection vers `/`.
-  - `/readers/create/` : Création d'un lecteur avec sélection multiple des livres lus et redirection vers `/readers/`.
-- **Administration Django** :
-  - Les trois modèles (`Author`, `Book`, `Reader`) sont enregistrés dans `/admin/`.
+- **Modèles relationnels & intégrité métier (`library/models.py`)** :
+  - `Author` : `last_name` (nom), `first_name` (prénom) avec validation de format, normalisation des espaces et contrainte d'unicité insensible à la casse.
+  - `Book` : `title` (titre), `publication_year` (année comprise entre `1000` et l'année en cours), `author` (`ForeignKey` avec `on_delete=models.PROTECT`) et contrainte d'unicité par auteur et année.
+  - `Reader` : `name` (nom), `books` (`ManyToManyField` vers `Book`) et contrainte d'unicité insensible à la casse.
+- **Consultation, recherche, filtres et pagination** :
+  - `/` : Liste des livres avec recherche par titre/auteur/lecteur, filtres par auteur et année, et pagination.
+  - `/authors/` : Liste des auteurs enregistrés avec recherche et pagination.
+  - `/readers/` : Liste des lecteurs avec les titres des livres lus (ou un message explicatif s'ils n'en ont aucun), recherche et pagination.
+- **CRUD complet (`ModelForm` + POST + CSRF)** :
+  - Création, modification et suppression pour les auteurs (`/authors/create/`, `/authors/<id>/edit/`, `/authors/<id>/delete/`), livres (`/books/...`) et lecteurs (`/readers/...`).
+  - Protection contre la suppression d'un auteur qui possède encore des livres (`ProtectedError`).
+- **Administration Django, Observabilité & CI** :
+  - Modèles enregistrés dans `/admin/` avec compteurs annotés.
+  - Endpoint de santé JSON sur `/health/`.
+  - Pipeline CI GitHub Actions (`.github/workflows/ci.yml`).
 
 ## Installation et exécution locale
 
@@ -38,7 +39,8 @@ python manage.py migrate
 # 4. (Optionnel) Créer un superutilisateur pour /admin/
 python manage.py createsuperuser
 
-# 5. Lancer les tests automatisés
+# 5. Lancer les vérifications et tests automatisés
+python manage.py check
 python manage.py test -v 2
 
 # 6. Démarrer le serveur de développement
@@ -49,7 +51,7 @@ Ouvrez ensuite [http://127.0.0.1:8000/](http://127.0.0.1:8000/) dans votre navig
 
 ## Déploiement sur Vercel
 
-Le projet inclut la prise en charge de Vercel (`config/wsgi.py`, `requirements.txt`, `WhiteNoise`, `STATIC_ROOT` et `dj-database-url`).
+Le projet est configuré pour Vercel (`config/wsgi.py`, `requirements.txt`, `WhiteNoise`, `STATIC_ROOT`, `dj-database-url`, `psycopg[binary]`, `vercel.json`).
 
-- Par défaut en local, la base de données utilise `db.sqlite3`.
-- Sur Vercel, si la variable d'environnement `DATABASE_URL` est configurée (ex. PostgreSQL managé), elle est utilisée automatiquement ; sinon une base SQLite temporaire dans `/tmp/db.sqlite3` est initialisée au démarrage WSGI.
+- En local, la base de données utilise `db.sqlite3`.
+- Sur Vercel, définissez `SECRET_KEY` (Secret) et idéalement `DATABASE_URL` (ex. PostgreSQL Neon) dans les variables d'environnement ; à défaut de `DATABASE_URL`, SQLite est initialisé automatiquement dans `/tmp/db.sqlite3`.
