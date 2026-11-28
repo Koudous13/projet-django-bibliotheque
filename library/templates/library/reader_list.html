@@ -1,0 +1,67 @@
+{% extends 'library/layout.html' %}
+
+{% block title %}Liste des lecteurs — Bibliothèque{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Liste des lecteurs</h1>
+        <p class="text-muted mb-0">Consultez les lecteurs et les titres des livres qu'ils ont lus.</p>
+    </div>
+    <a href="{% url 'library:reader_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Ajouter un lecteur
+    </a>
+</div>
+
+{% if readers %}
+    <div class="card shadow-sm overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" class="ps-4">Nom du lecteur</th>
+                        <th scope="col" class="pe-4">Livres lus</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reader in readers %}
+                        <tr>
+                            <td class="ps-4 fw-semibold">{{ reader.name }}</td>
+                            <td class="pe-4">
+                                {% if reader.books.all %}
+                                    <ul class="list-unstyled mb-0 d-flex flex-wrap gap-1">
+                                        {% for book in reader.books.all %}
+                                            <li>
+                                                <span class="badge text-bg-primary-subtle text-primary-emphasis border border-primary-subtle">
+                                                    {{ book.title }}
+                                                </span>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <span class="text-muted fst-italic small">
+                                        Ce lecteur n'est associé à aucun livre pour le moment.
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="card shadow-sm border-0">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-people display-5 text-muted d-block mb-3"></i>
+            <h2 class="h5">Aucun lecteur enregistré</h2>
+            <p class="text-muted mb-4">
+                Aucun lecteur n'a encore été ajouté. Créez un lecteur et sélectionnez les livres qu'il a lus.
+            </p>
+            <a href="{% url 'library:reader_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Ajouter un lecteur
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

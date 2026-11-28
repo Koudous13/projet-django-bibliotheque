@@ -1,0 +1,66 @@
+{% extends 'library/layout.html' %}
+
+{% block title %}Liste des livres — Bibliothèque{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Liste des livres</h1>
+        <p class="text-muted mb-0">Consultez les ouvrages enregistrés, leurs auteurs et leurs lecteurs.</p>
+    </div>
+    <a href="{% url 'library:book_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Ajouter un livre
+    </a>
+</div>
+
+{% if books %}
+    <div class="card shadow-sm overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" class="ps-4">Titre du livre</th>
+                        <th scope="col">Auteur</th>
+                        <th scope="col">Année de publication</th>
+                        <th scope="col" class="pe-4">Lecteurs associés</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                        <tr>
+                            <td class="ps-4 fw-semibold">{{ book.title }}</td>
+                            <td>{{ book.author }}</td>
+                            <td><span class="badge text-bg-light border">{{ book.publication_year }}</span></td>
+                            <td class="pe-4">
+                                {% for reader in book.readers.all %}
+                                    <span class="badge rounded-pill text-bg-secondary me-1 mb-1">{{ reader.name }}</span>
+                                {% empty %}
+                                    <span class="text-muted fst-italic small">Aucun lecteur associé</span>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="card shadow-sm border-0">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-journal-x display-5 text-muted d-block mb-3"></i>
+            <h2 class="h5">Aucun livre enregistré</h2>
+            <p class="text-muted mb-4">
+                La bibliothèque ne contient encore aucun livre. Commencez par ajouter un auteur puis enregistrez un premier livre.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{% url 'library:author_create' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-person-plus me-1"></i>Créer un auteur
+                </a>
+                <a href="{% url 'library:book_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Ajouter un livre
+                </a>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

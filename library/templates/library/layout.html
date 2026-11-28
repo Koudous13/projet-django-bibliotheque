@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bibliothèque — Auteurs, Livres et Lecteurs{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .navbar-brand {
+            letter-spacing: -0.02em;
+        }
+        .card {
+            border-color: #e2e8f0;
+            border-radius: 0.75rem;
+        }
+        .table thead th {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            background-color: #f1f5f9;
+            border-bottom-width: 1px;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{% url 'library:book_list' %}">
+                <i class="bi bi-book-half text-info"></i>
+                <span>Bibliothèque</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar" aria-expanded="false" aria-label="Basculer la navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                {% with current_url=request.resolver_match.url_name %}
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if current_url == 'book_list' %}active fw-semibold{% endif %}"
+                           href="{% url 'library:book_list' %}">
+                            <i class="bi bi-bookshelf me-1"></i>Livres
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if current_url == 'author_list' %}active fw-semibold{% endif %}"
+                           href="{% url 'library:author_list' %}">
+                            <i class="bi bi-person-lines-fill me-1"></i>Auteurs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if current_url == 'reader_list' %}active fw-semibold{% endif %}"
+                           href="{% url 'library:reader_list' %}">
+                            <i class="bi bi-people-fill me-1"></i>Lecteurs
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a class="btn btn-sm {% if current_url == 'author_create' %}btn-light{% else %}btn-outline-light{% endif %}"
+                       href="{% url 'library:author_create' %}">
+                        <i class="bi bi-plus-circle me-1"></i>Ajouter un auteur
+                    </a>
+                    <a class="btn btn-sm {% if current_url == 'book_create' %}btn-light{% else %}btn-outline-light{% endif %}"
+                       href="{% url 'library:book_create' %}">
+                        <i class="bi bi-plus-circle me-1"></i>Ajouter un livre
+                    </a>
+                    <a class="btn btn-sm {% if current_url == 'reader_create' %}btn-info text-dark{% else %}btn-info text-dark{% endif %}"
+                       href="{% url 'library:reader_create' %}">
+                        <i class="bi bi-plus-circle me-1"></i>Ajouter un lecteur
+                    </a>
+                    <a class="nav-link text-secondary small ms-lg-2" href="/admin/" title="Administration Django">
+                        <i class="bi bi-shield-lock me-1"></i>Admin
+                    </a>
+                </div>
+                {% endwith %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4 flex-grow-1">
+        {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-top bg-white py-3 mt-auto">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center text-muted small">
+            <span>Projet Django — Auteurs, livres et lecteurs</span>
+            <span>Propulsé par Django &amp; Bootstrap 5</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>
