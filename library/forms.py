@@ -1,10 +1,33 @@
 from django import forms
 
-from .models import Author, Book, Reader
+from .models import (
+    Author,
+    Book,
+    Reader,
+    current_year,
+    normalize_whitespace,
+)
 
 
-class AuthorForm(forms.ModelForm):
-    """Formulaire de création d'un auteur."""
+class BootstrapFormMixin:
+    """Ajoute automatiquement la classe Bootstrap is-invalid aux champs en erreur."""
+
+    def full_clean(self) -> None:
+        super().full_clean()
+        if not self._errors:
+            return
+        for field_name in self._errors:
+            if field_name in self.fields:
+                widget = self.fields[field_name].widget
+                existing = widget.attrs.get('class', '')
+                classes = existing.split()
+                if 'is-invalid' not in classes:
+                    classes.append('is-invalid')
+                widget.attrs['class'] = ' '.join(classes)
+
+
+class AuthorForm(BootstrapFormMixin, forms.ModelForm):
+    """Formulaire de création et d'édition d'un auteur."""
 
     class Meta:
         model = Author
@@ -24,9 +47,15 @@ class AuthorForm(forms.ModelForm):
             ),
         }
 
+    def clean_last_name(self) -> str:
+        return normalize_whitespace(self.cleaned_data['last_name'])
 
-class BookForm(forms.ModelForm):
-    """Formulaire de création d'un livre."""
+    def clean_first_name(self) -> str:
+        return normalize_whitespace(self.cleaned_data['first_name'])
+
+
+class BookForm(BootstrapFormMixin, forms.ModelForm):
+    """Formulaire de création et d'édition d'un livre."""
 
     class Meta:
         model = Book
@@ -42,8 +71,7 @@ class BookForm(forms.ModelForm):
                 attrs={
                     'class': 'form-control',
                     'placeholder': 'Ex. 1862',
-                    'min': 1,
-                    'max': 2100,
+                    'min': 1000,
                 }
             ),
             'author': forms.Select(
@@ -56,10 +84,19 @@ class BookForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['author'].empty_label = 'Sélectionnez un auteur'
+        self.fields['publication_year'].widget.attrs.update(
+            {
+                'min': 1000,
+                'max': current_year(),
+            }
+        )
+
+    def clean_title(self) -> str:
+        return normalize_whitespace(self.cleaned_data['title'])
 
 
-class ReaderForm(forms.ModelForm):
-    """Formulaire de création d'un lecteur avec sélection multiple de livres."""
+class ReaderForm(BootstrapFormMixin, forms.ModelForm):
+    """Formulaire de création et d'édition d'un lecteur."""
 
     books = forms.ModelMultipleChoiceField(
         queryset=Book.objects.select_related('author').all(),
@@ -81,3 +118,6 @@ class ReaderForm(forms.ModelForm):
                 }
             ),
         }
+
+    def clean_name(self) -> str:
+        return normalize_whitespace(self.cleaned_data['name'])
