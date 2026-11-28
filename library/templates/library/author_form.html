@@ -1,20 +1,25 @@
 {% extends 'library/layout.html' %}
 
-{% block title %}Ajouter un auteur — Bibliothèque{% endblock %}
+{% block title %}{% if is_edit %}Modifier un auteur{% else %}Ajouter un auteur{% endif %} — Salon Littéraire{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-6">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white py-3">
-                <h1 class="h4 mb-0">Ajouter un auteur</h1>
+        <div class="editorial-card overflow-hidden">
+            <div class="px-4 py-3 border-bottom" style="background-color: var(--bg-subtle); border-color: var(--border-soft) !important;">
+                <span class="text-uppercase small fw-semibold d-block" style="letter-spacing: 0.08em; color: var(--accent-gold);">
+                    Plume &amp; biographie
+                </span>
+                <h1 class="h3 mb-0 mt-1">
+                    {% if is_edit %}Modifier l'auteur « {{ author }} »{% else %}Ajouter un auteur{% endif %}
+                </h1>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body p-4 p-md-5">
                 <form method="post" novalidate>
                     {% csrf_token %}
 
                     {% if form.non_field_errors %}
-                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        <div class="alert alert-danger editorial-alert">{{ form.non_field_errors }}</div>
                     {% endif %}
 
                     <div class="mb-3">
@@ -37,10 +42,11 @@
                         {% endfor %}
                     </div>
 
-                    <div class="d-flex justify-content-between">
-                        <a href="{% url 'library:author_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-lg me-1"></i>Enregistrer l'auteur
+                    <div class="d-flex justify-content-between align-items-center pt-2">
+                        <a href="{% url 'library:author_list' %}" class="btn btn-editorial-outline">Annuler</a>
+                        <button type="submit" class="btn btn-editorial-primary">
+                            <i class="bi bi-check-lg me-1"></i>
+                            {% if is_edit %}Enregistrer les modifications{% else %}Enregistrer l'auteur{% endif %}
                         </button>
                     </div>
                 </form>

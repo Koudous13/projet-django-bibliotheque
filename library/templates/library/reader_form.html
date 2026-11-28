@@ -1,20 +1,25 @@
 {% extends 'library/layout.html' %}
 
-{% block title %}Ajouter un lecteur — Bibliothèque{% endblock %}
+{% block title %}{% if is_edit %}Modifier un lecteur{% else %}Ajouter un lecteur{% endif %} — Salon Littéraire{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-7">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white py-3">
-                <h1 class="h4 mb-0">Ajouter un lecteur</h1>
+        <div class="editorial-card overflow-hidden">
+            <div class="px-4 py-3 border-bottom" style="background-color: var(--bg-subtle); border-color: var(--border-soft) !important;">
+                <span class="text-uppercase small fw-semibold d-block" style="letter-spacing: 0.08em; color: var(--accent-gold);">
+                    Cercle de lecture
+                </span>
+                <h1 class="h3 mb-0 mt-1">
+                    {% if is_edit %}Modifier le lecteur « {{ reader.name }} »{% else %}Ajouter un lecteur{% endif %}
+                </h1>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body p-4 p-md-5">
                 <form method="post" novalidate>
                     {% csrf_token %}
 
                     {% if form.non_field_errors %}
-                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        <div class="alert alert-danger editorial-alert">{{ form.non_field_errors }}</div>
                     {% endif %}
 
                     <div class="mb-4">
@@ -33,18 +38,20 @@
                         </label>
                         {% if has_books %}
                             <p class="text-muted small mb-2">Sélectionnez un ou plusieurs livres lus par ce lecteur :</p>
-                            <div class="border rounded p-3 bg-light">
+                            <input type="search" id="bookFilterInput" class="form-control form-control-sm mb-2"
+                                   placeholder="Filtrer les livres disponibles...">
+                            <div class="p-2 book-checkbox-list" id="bookCheckboxContainer">
                                 {% for checkbox in form.books %}
-                                    <div class="form-check mb-2">
+                                    <div class="form-check mb-1 book-checkbox-item">
                                         {{ checkbox.tag }}
-                                        <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                        <label class="form-check-label d-block" for="{{ checkbox.id_for_label }}">
                                             {{ checkbox.choice_label }}
                                         </label>
                                     </div>
                                 {% endfor %}
                             </div>
                         {% else %}
-                            <div class="alert alert-info mb-0" role="alert">
+                            <div class="alert alert-info editorial-alert mb-0" role="alert">
                                 <i class="bi bi-info-circle me-1"></i>
                                 Aucun livre n'est encore enregistré. Vous pouvez tout de même enregistrer ce lecteur maintenant.
                             </div>
@@ -54,10 +61,11 @@
                         {% endfor %}
                     </div>
 
-                    <div class="d-flex justify-content-between">
-                        <a href="{% url 'library:reader_list' %}" class="btn btn-outline-secondary">Annuler</a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-lg me-1"></i>Enregistrer le lecteur
+                    <div class="d-flex justify-content-between align-items-center pt-2">
+                        <a href="{% url 'library:reader_list' %}" class="btn btn-editorial-outline">Annuler</a>
+                        <button type="submit" class="btn btn-editorial-primary">
+                            <i class="bi bi-check-lg me-1"></i>
+                            {% if is_edit %}Enregistrer les modifications{% else %}Enregistrer le lecteur{% endif %}
                         </button>
                     </div>
                 </form>
@@ -65,4 +73,23 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var filterInput = document.getElementById('bookFilterInput');
+        if (!filterInput) {
+            return;
+        }
+        var items = document.querySelectorAll('.book-checkbox-item');
+        filterInput.addEventListener('input', function () {
+            var query = filterInput.value.trim().toLowerCase();
+            items.forEach(function (item) {
+                var text = item.textContent.toLowerCase();
+                item.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+    });
+</script>
 {% endblock %}

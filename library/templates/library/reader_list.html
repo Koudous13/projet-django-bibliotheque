@@ -1,38 +1,70 @@
 {% extends 'library/layout.html' %}
 
-{% block title %}Liste des lecteurs — Bibliothèque{% endblock %}
+{% block title %}Liste des lecteurs — Salon Littéraire{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
     <div>
-        <h1 class="h3 mb-1">Liste des lecteurs</h1>
+        <span class="text-uppercase small fw-semibold" style="letter-spacing: 0.1em; color: var(--accent-gold);">
+            Cercle de lecture
+        </span>
+        <h1 class="display-6 fw-bold mb-1 mt-1">Liste des lecteurs</h1>
         <p class="text-muted mb-0">Consultez les lecteurs et les titres des livres qu'ils ont lus.</p>
     </div>
-    <a href="{% url 'library:reader_create' %}" class="btn btn-primary">
+    <a href="{% url 'library:reader_create' %}" class="btn btn-editorial-primary">
         <i class="bi bi-plus-lg me-1"></i>Ajouter un lecteur
     </a>
 </div>
 
+{% if has_any_readers %}
+    <form method="get" class="editorial-card mb-4 p-3 p-md-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <input type="search" name="q" value="{{ q }}" class="form-control"
+                       placeholder="Rechercher un lecteur ou un titre lu...">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-editorial-primary flex-grow-1">
+                    <i class="bi bi-search me-1"></i>Rechercher
+                </button>
+                {% if is_filtered %}
+                    <a href="{% url 'library:reader_list' %}" class="btn btn-editorial-outline px-3" title="Réinitialiser">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+{% endif %}
+
 {% if readers %}
-    <div class="card shadow-sm overflow-hidden">
+    <div class="editorial-card overflow-hidden">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table editorial-table align-middle mb-0">
                 <thead>
                     <tr>
                         <th scope="col" class="ps-4">Nom du lecteur</th>
-                        <th scope="col" class="pe-4">Livres lus</th>
+                        <th scope="col">Livres lus</th>
+                        <th scope="col" class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for reader in readers %}
                         <tr>
-                            <td class="ps-4 fw-semibold">{{ reader.name }}</td>
-                            <td class="pe-4">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="avatar-monogram gold">
+                                        {{ reader.name|slice:":1"|upper }}
+                                    </span>
+                                    <span class="font-serif fw-semibold fs-6">{{ reader.name }}</span>
+                                </div>
+                            </td>
+                            <td>
                                 {% if reader.books.all %}
                                     <ul class="list-unstyled mb-0 d-flex flex-wrap gap-1">
                                         {% for book in reader.books.all %}
                                             <li>
-                                                <span class="badge text-bg-primary-subtle text-primary-emphasis border border-primary-subtle">
+                                                <span class="badge badge-reader">
                                                     {{ book.title }}
                                                 </span>
                                             </li>
@@ -44,21 +76,43 @@
                                     </span>
                                 {% endif %}
                             </td>
+                            <td class="text-end pe-4 text-nowrap">
+                                <a href="{% url 'library:reader_update' reader.pk %}" class="btn-icon-action edit me-1"
+                                   title="Modifier {{ reader.name }}">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'library:reader_delete' reader.pk %}" class="btn-icon-action delete"
+                                   title="Supprimer {{ reader.name }}">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
-{% else %}
-    <div class="card shadow-sm border-0">
+    {% include 'library/_pagination.html' %}
+{% elif is_filtered %}
+    <div class="editorial-card">
         <div class="card-body text-center py-5">
-            <i class="bi bi-people display-5 text-muted d-block mb-3"></i>
-            <h2 class="h5">Aucun lecteur enregistré</h2>
-            <p class="text-muted mb-4">
+            <i class="bi bi-search display-5 text-muted d-block mb-3"></i>
+            <h2 class="h4 mb-2">Aucun lecteur ne correspond à « {{ q }} »</h2>
+            <p class="text-muted mb-4">Modifiez la recherche ou réinitialisez pour afficher tous les lecteurs.</p>
+            <a href="{% url 'library:reader_list' %}" class="btn btn-editorial-outline">Voir tous les lecteurs</a>
+        </div>
+    </div>
+{% else %}
+    <div class="editorial-card">
+        <div class="card-body text-center py-5 px-4">
+            <div class="kpi-icon gold mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.6rem;">
+                <i class="bi bi-people"></i>
+            </div>
+            <h2 class="h4 mb-2">Aucun lecteur enregistré</h2>
+            <p class="text-muted mb-4 mx-auto" style="max-width: 460px;">
                 Aucun lecteur n'a encore été ajouté. Créez un lecteur et sélectionnez les livres qu'il a lus.
             </p>
-            <a href="{% url 'library:reader_create' %}" class="btn btn-primary">
+            <a href="{% url 'library:reader_create' %}" class="btn btn-editorial-primary">
                 <i class="bi bi-plus-lg me-1"></i>Ajouter un lecteur
             </a>
         </div>

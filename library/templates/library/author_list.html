@@ -1,40 +1,82 @@
 {% extends 'library/layout.html' %}
 
-{% block title %}Liste des auteurs — Bibliothèque{% endblock %}
+{% block title %}Liste des auteurs — Salon Littéraire{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
     <div>
-        <h1 class="h3 mb-1">Liste des auteurs</h1>
-        <p class="text-muted mb-0">Retrouvez tous les auteurs enregistrés dans l'application.</p>
+        <span class="text-uppercase small fw-semibold" style="letter-spacing: 0.1em; color: var(--accent-gold);">
+            Plumes &amp; écrivains
+        </span>
+        <h1 class="display-6 fw-bold mb-1 mt-1">Liste des auteurs</h1>
+        <p class="text-muted mb-0">Retrouvez tous les auteurs enregistrés et leurs ouvrages publiés.</p>
     </div>
-    <a href="{% url 'library:author_create' %}" class="btn btn-primary">
+    <a href="{% url 'library:author_create' %}" class="btn btn-editorial-primary">
         <i class="bi bi-plus-lg me-1"></i>Ajouter un auteur
     </a>
 </div>
 
+{% if has_any_authors %}
+    <form method="get" class="editorial-card mb-4 p-3 p-md-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <input type="search" name="q" value="{{ q }}" class="form-control"
+                       placeholder="Rechercher un auteur par nom ou prénom...">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-editorial-primary flex-grow-1">
+                    <i class="bi bi-search me-1"></i>Rechercher
+                </button>
+                {% if is_filtered %}
+                    <a href="{% url 'library:author_list' %}" class="btn btn-editorial-outline px-3" title="Réinitialiser">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+{% endif %}
+
 {% if authors %}
-    <div class="card shadow-sm overflow-hidden">
+    <div class="editorial-card overflow-hidden">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table editorial-table align-middle mb-0">
                 <thead>
                     <tr>
                         <th scope="col" class="ps-4">Nom</th>
                         <th scope="col">Prénom</th>
-                        <th scope="col" class="pe-4">Livres associés</th>
+                        <th scope="col">Livres associés</th>
+                        <th scope="col" class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for author in authors %}
                         <tr>
-                            <td class="ps-4 fw-semibold">{{ author.last_name }}</td>
-                            <td>{{ author.first_name }}</td>
-                            <td class="pe-4">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="avatar-monogram">
+                                        {{ author.first_name|slice:":1"|upper }}{{ author.last_name|slice:":1"|upper }}
+                                    </span>
+                                    <span class="font-serif fw-semibold fs-6">{{ author.last_name }}</span>
+                                </div>
+                            </td>
+                            <td class="fw-medium text-muted">{{ author.first_name }}</td>
+                            <td>
                                 {% for book in author.books.all %}
-                                    <span class="badge text-bg-light border me-1 mb-1">{{ book.title }} ({{ book.publication_year }})</span>
+                                    <span class="badge badge-book me-1 mb-1">{{ book.title }} ({{ book.publication_year }})</span>
                                 {% empty %}
                                     <span class="text-muted fst-italic small">Aucun livre enregistré</span>
                                 {% endfor %}
+                            </td>
+                            <td class="text-end pe-4 text-nowrap">
+                                <a href="{% url 'library:author_update' author.pk %}" class="btn-icon-action edit me-1"
+                                   title="Modifier {{ author }}">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'library:author_delete' author.pk %}" class="btn-icon-action delete"
+                                   title="Supprimer {{ author }}">
+                                    <i class="bi bi-trash"></i>
+                                </a>
                             </td>
                         </tr>
                     {% endfor %}
@@ -42,15 +84,27 @@
             </table>
         </div>
     </div>
-{% else %}
-    <div class="card shadow-sm border-0">
+    {% include 'library/_pagination.html' %}
+{% elif is_filtered %}
+    <div class="editorial-card">
         <div class="card-body text-center py-5">
-            <i class="bi bi-person-x display-5 text-muted d-block mb-3"></i>
-            <h2 class="h5">Aucun auteur enregistré</h2>
-            <p class="text-muted mb-4">
+            <i class="bi bi-search display-5 text-muted d-block mb-3"></i>
+            <h2 class="h4 mb-2">Aucun auteur ne correspond à « {{ q }} »</h2>
+            <p class="text-muted mb-4">Essayez un autre nom ou réinitialisez la recherche.</p>
+            <a href="{% url 'library:author_list' %}" class="btn btn-editorial-outline">Voir tous les auteurs</a>
+        </div>
+    </div>
+{% else %}
+    <div class="editorial-card">
+        <div class="card-body text-center py-5 px-4">
+            <div class="kpi-icon green mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.6rem;">
+                <i class="bi bi-feather"></i>
+            </div>
+            <h2 class="h4 mb-2">Aucun auteur enregistré</h2>
+            <p class="text-muted mb-4 mx-auto" style="max-width: 460px;">
                 La liste des auteurs est actuellement vide. Ajoutez un premier auteur pour pouvoir lui associer des livres.
             </p>
-            <a href="{% url 'library:author_create' %}" class="btn btn-primary">
+            <a href="{% url 'library:author_create' %}" class="btn btn-editorial-primary">
                 <i class="bi bi-plus-lg me-1"></i>Ajouter un auteur
             </a>
         </div>

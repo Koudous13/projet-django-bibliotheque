@@ -1,42 +1,128 @@
 {% extends 'library/layout.html' %}
 
-{% block title %}Liste des livres — Bibliothèque{% endblock %}
+{% block title %}Liste des livres — Salon Littéraire{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
     <div>
-        <h1 class="h3 mb-1">Liste des livres</h1>
-        <p class="text-muted mb-0">Consultez les ouvrages enregistrés, leurs auteurs et leurs lecteurs.</p>
+        <span class="text-uppercase small fw-semibold" style="letter-spacing: 0.1em; color: var(--accent-gold);">
+            Catalogue de lecture
+        </span>
+        <h1 class="display-6 fw-bold mb-1 mt-1">Liste des livres</h1>
+        <p class="text-muted mb-0">Explorez les ouvrages, leurs auteurs et les lecteurs qui les ont parcourus.</p>
     </div>
-    <a href="{% url 'library:book_create' %}" class="btn btn-primary">
+    <a href="{% url 'library:book_create' %}" class="btn btn-editorial-primary">
         <i class="bi bi-plus-lg me-1"></i>Ajouter un livre
     </a>
 </div>
 
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="kpi-card d-flex align-items-center gap-3">
+            <span class="kpi-icon green"><i class="bi bi-journal-bookmark-fill"></i></span>
+            <div>
+                <div class="text-muted small">Livres enregistrés</div>
+                <div class="h4 font-serif fw-bold mb-0">{{ stats.books }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card d-flex align-items-center gap-3">
+            <span class="kpi-icon gold"><i class="bi bi-feather"></i></span>
+            <div>
+                <div class="text-muted small">Auteurs au catalogue</div>
+                <div class="h4 font-serif fw-bold mb-0">{{ stats.authors }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card d-flex align-items-center gap-3">
+            <span class="kpi-icon warm"><i class="bi bi-people-fill"></i></span>
+            <div>
+                <div class="text-muted small">Lecteurs inscrits</div>
+                <div class="h4 font-serif fw-bold mb-0">{{ stats.readers }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if has_any_books %}
+    <form method="get" class="editorial-card mb-4 p-3 p-md-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="searchBooks" class="form-label small fw-semibold text-muted mb-1">Rechercher</label>
+                <input id="searchBooks" type="search" name="q" value="{{ q }}" class="form-control"
+                       placeholder="Titre, auteur ou lecteur...">
+            </div>
+            <div class="col-md-3">
+                <label for="filterAuthor" class="form-label small fw-semibold text-muted mb-1">Auteur</label>
+                <select id="filterAuthor" name="author" class="form-select">
+                    <option value="">Tous les auteurs</option>
+                    {% for author in authors %}
+                        <option value="{{ author.pk }}" {% if selected_author == author.pk|stringformat:'s' %}selected{% endif %}>
+                            {{ author }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="filterYear" class="form-label small fw-semibold text-muted mb-1">Année</label>
+                <input id="filterYear" type="number" name="year" value="{{ selected_year }}" class="form-control"
+                       placeholder="Ex. 1862" min="1000">
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-editorial-primary flex-grow-1">
+                    <i class="bi bi-search me-1"></i>Filtrer
+                </button>
+                {% if is_filtered %}
+                    <a href="{% url 'library:book_list' %}" class="btn btn-editorial-outline px-3" title="Réinitialiser">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+{% endif %}
+
 {% if books %}
-    <div class="card shadow-sm overflow-hidden">
+    <div class="editorial-card overflow-hidden">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table editorial-table align-middle mb-0">
                 <thead>
                     <tr>
                         <th scope="col" class="ps-4">Titre du livre</th>
                         <th scope="col">Auteur</th>
                         <th scope="col">Année de publication</th>
-                        <th scope="col" class="pe-4">Lecteurs associés</th>
+                        <th scope="col">Lecteurs associés</th>
+                        <th scope="col" class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for book in books %}
                         <tr>
-                            <td class="ps-4 fw-semibold">{{ book.title }}</td>
-                            <td>{{ book.author }}</td>
-                            <td><span class="badge text-bg-light border">{{ book.publication_year }}</span></td>
-                            <td class="pe-4">
+                            <td class="ps-4">
+                                <span class="font-serif fw-semibold fs-6">{{ book.title }}</span>
+                            </td>
+                            <td class="text-muted fw-medium">{{ book.author }}</td>
+                            <td>
+                                <span class="badge badge-year">{{ book.publication_year }}</span>
+                            </td>
+                            <td>
                                 {% for reader in book.readers.all %}
-                                    <span class="badge rounded-pill text-bg-secondary me-1 mb-1">{{ reader.name }}</span>
+                                    <span class="badge badge-reader me-1 mb-1">{{ reader.name }}</span>
                                 {% empty %}
                                     <span class="text-muted fst-italic small">Aucun lecteur associé</span>
                                 {% endfor %}
+                            </td>
+                            <td class="text-end pe-4 text-nowrap">
+                                <a href="{% url 'library:book_update' book.pk %}" class="btn-icon-action edit me-1"
+                                   title="Modifier {{ book.title }}">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'library:book_delete' book.pk %}" class="btn-icon-action delete"
+                                   title="Supprimer {{ book.title }}">
+                                    <i class="bi bi-trash"></i>
+                                </a>
                             </td>
                         </tr>
                     {% endfor %}
@@ -44,19 +130,31 @@
             </table>
         </div>
     </div>
-{% else %}
-    <div class="card shadow-sm border-0">
+    {% include 'library/_pagination.html' %}
+{% elif is_filtered %}
+    <div class="editorial-card">
         <div class="card-body text-center py-5">
-            <i class="bi bi-journal-x display-5 text-muted d-block mb-3"></i>
-            <h2 class="h5">Aucun livre enregistré</h2>
-            <p class="text-muted mb-4">
-                La bibliothèque ne contient encore aucun livre. Commencez par ajouter un auteur puis enregistrez un premier livre.
+            <i class="bi bi-search display-5 text-muted d-block mb-3"></i>
+            <h2 class="h4 mb-2">Aucun livre ne correspond à votre recherche</h2>
+            <p class="text-muted mb-4">Modifiez vos critères ou réinitialisez les filtres pour retrouver toute la collection.</p>
+            <a href="{% url 'library:book_list' %}" class="btn btn-editorial-outline">Réinitialiser les filtres</a>
+        </div>
+    </div>
+{% else %}
+    <div class="editorial-card">
+        <div class="card-body text-center py-5 px-4">
+            <div class="kpi-icon gold mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.6rem;">
+                <i class="bi bi-journal-bookmark"></i>
+            </div>
+            <h2 class="h4 mb-2">Aucun livre enregistré</h2>
+            <p class="text-muted mb-4 mx-auto" style="max-width: 480px;">
+                Votre salon littéraire est encore silencieux. Ajoutez un premier auteur puis enrichissez la bibliothèque avec un premier ouvrage.
             </p>
-            <div class="d-flex justify-content-center gap-2">
-                <a href="{% url 'library:author_create' %}" class="btn btn-outline-secondary">
+            <div class="d-flex justify-content-center flex-wrap gap-2">
+                <a href="{% url 'library:author_create' %}" class="btn btn-editorial-outline">
                     <i class="bi bi-person-plus me-1"></i>Créer un auteur
                 </a>
-                <a href="{% url 'library:book_create' %}" class="btn btn-primary">
+                <a href="{% url 'library:book_create' %}" class="btn btn-editorial-primary">
                     <i class="bi bi-plus-lg me-1"></i>Ajouter un livre
                 </a>
             </div>
