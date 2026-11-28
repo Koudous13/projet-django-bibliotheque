@@ -96,8 +96,13 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 if os.environ.get('DATABASE_URL'):
     DATABASES = {
-        'default': dj_database_url.config(conn_max_age=600),
+        'default': dj_database_url.config(
+            conn_max_age=60,
+            conn_health_checks=True,
+            ssl_require=True,
+        ),
     }
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 elif os.environ.get('VERCEL'):
     DATABASES = {
         'default': {
